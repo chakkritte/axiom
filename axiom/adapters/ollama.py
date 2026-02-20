@@ -1,5 +1,6 @@
 import urllib.request
 import json
+import asyncio
 from .base import BaseModelAdapter
 
 class OllamaAdapter(BaseModelAdapter):
@@ -25,3 +26,6 @@ class OllamaAdapter(BaseModelAdapter):
                 return f"{think_text}\n{res_text}"
         except Exception as e:
             return f"{{\"error\": \"Failed to connect to Ollama: {str(e)}\"}}"
+
+    async def generate_async(self, prompt: str, **kwargs) -> str:
+        return await asyncio.to_thread(self.generate, prompt, **kwargs)

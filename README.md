@@ -120,6 +120,71 @@ An application should be transparent. Axiom writes all approved decisions into a
 
 ---
 
+## Dynamic Custom Contracts
+
+By default, Axiom uses a strict built-in `Decision` object to shape AI paths natively. But developers can inject completely dynamic constraints by passing any Python `@dataclass`. Axiom automatically interprets the types, generates a valid JSON schema prompt for the LLM, and forces validation.
+
+```python
+from dataclasses import dataclass
+from typing import List
+from axiom import Axiom
+
+@dataclass
+class GridMove:
+    action: str
+    target_x: float
+    target_y: float
+    safeties_engaged: List[str]
+
+# Evaluates against GridMove schema instead of default schema!
+result = ax.evaluate(
+    prompt="Pursue the target to the North.",
+    context={"current_x": 0, "current_y": 0, "target": [0, 5]},
+    contract_type=GridMove 
+)
+```
+
+---
+
+## Auto-Correction (Self-Healing Retries)
+
+When using smaller local models, they may sometimes hallucinate string literals when an integer is expected, or forget a required field. Rather than immediately rejecting the payload, Axiom contains a localized feedback loop.
+
+If you pass `retries=3` into the evaluator, Axiom will intercept parsing errors and gracefully prompt the model with its own exception:
+
+*"Your previous output threw an error: Field 'temperature' has incorrect type. Expected float. Rewrite your response perfectly matching the JSON schema."*
+
+```python
+result = ax.evaluate(
+    prompt="...", 
+    retries=3 
+)
+```
+
+---
+
+## High-Throughput Async Execution
+
+Because LLM generation is inherently I/O bound, calling `.evaluate()` in a production web framework (like FastAPI or Sanic) would block the main event loop. Axiom natively supports non-blocking asynchronous execution via the python standard library (`asyncio.to_thread`).
+
+You can rapidly fire hundreds of distinct system state decisions concurrently:
+
+```python
+import asyncio
+from axiom import Axiom
+
+ax = Axiom(model="ollama:qwen3-vl:8b")
+
+async def evaluate_multiple_states():
+    task1 = ax.evaluate_async(prompt="State Check 1")
+    task2 = ax.evaluate_async(prompt="State Check 2")
+    
+    results = await asyncio.gather(task1, task2)
+    # results = [ApprovedDecision, RejectedDecision]
+```
+
+---
+
 ## Project Structure
 - `axiom/runtime.py` - Single entrypoint and orchestrator
 - `axiom/contract.py` - Exact-bounds JSON parser

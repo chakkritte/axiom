@@ -23,6 +23,7 @@ class PolicyEngine:
         return PolicyDecision.ALLOW
 
 def confidence_threshold_rule(data: Dict[str, Any]) -> PolicyDecision:
-    if float(data.get("confidence", 0.0)) < 0.7:
-        return PolicyDecision.DENY
+    if "confidence" in data:
+        if float(data["confidence"]) < 0.7:
+            return PolicyDecision.DENY
     return PolicyDecision.ALLOW
