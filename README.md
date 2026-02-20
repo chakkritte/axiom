@@ -101,6 +101,15 @@ ax.policy_engine.add_rule(deny_low_confidence_trades)
 
 ---
 
+## Real-World Examples
+
+Axiom ships with examples of non-financial workflows to demonstrate safety logic routing out of the box:
+
+- **IoT Smart Home Safety (`examples/smart_home_iot.py`)**: Tests strict override logic for edge computational home hardware (e.g. denying an LLM the ability to "ignore" issues when a water leak sensor or fire alarm triggers, or mandating high-confidence thresholds for emergency action).
+- **Automated Content Moderation (`examples/content_moderation.py`)**: Demonstrates multi-tier boundary rules. For instance, allowing an AI to automatically "hide a post" at >= 75% confidence, but strictly requiring >= 90% confidence to execute a "hard ban."
+
+---
+
 ## Audit Logging
 
 An application should be transparent. Axiom writes all approved decisions into an append-only, thread-safe JSONL file (`axiom_audit.jsonl`). Every execution contains an exact timestamp and a SHA-256 hash mathematically binding the exact state and output of that AI decision.
